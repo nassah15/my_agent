@@ -26,9 +26,13 @@ def main():
         ],
     )
 
-    reply = response.choices[0].message.content
-    print(reply)
-
+    if not response.usage:
+        raise RuntimeError("Failed API request!") 
+    else:
+        print("Prompt tokens:", response.usage.prompt_tokens)
+        print("Response tokens:", response.usage.completion_tokens)
+    
+    print(response.choices[0].message.content)
 
 
 if __name__ == "__main__":
