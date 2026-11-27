@@ -1,4 +1,6 @@
 import os
+from typing import Any
+from openai.types.chat import ChatCompletionToolParam
 
 def get_files_info(working_directory: str, directory: str = ".") -> str:
     Absolute_path = os.path.abspath(working_directory)
@@ -29,3 +31,20 @@ def get_files_info(working_directory: str, directory: str = ".") -> str:
         return "\n".join(lines)
     except OSError as e:
         return f"Error: {e}"
+    
+schema_get_files_info: ChatCompletionToolParam = {
+    "type": "function",
+    "function": {
+        "name": "get_files_info",
+        "description": "Lists files in a specified directory relative to the working directory, providing file size and directory status",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "directory": {
+                    "type": "string",
+                    "description": "Directory path to list files from, relative to the working directory (default is the working directory itself)",
+                },
+            },
+        },
+    },
+}
