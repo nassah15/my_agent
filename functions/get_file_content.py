@@ -1,5 +1,6 @@
 import os
 from config import MAX_CHARS
+from openai.types.chat import ChatCompletionToolParam
 
 def get_file_content(working_directory: str, file_path: str) -> str:
     Absolute_path = os.path.abspath(working_directory)
@@ -21,5 +22,21 @@ def get_file_content(working_directory: str, file_path: str) -> str:
         return content            
     except OSError as e:
         return f"Error: {e}"
+    
+schema_get_file_content: ChatCompletionToolParam = {
+    "type": "function",
+    "function": {
+        "name": "get_file_content",
+        "description": "Returns the contents of a file given its path relative to the working directory",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string"
+                },
+            },
+        },
+    },
+}
 
     

@@ -12,4 +12,3 @@ print(f"lorem.txt truncated: {'truncated' in result}")
 for call in function_calls:
     call()
 
-
