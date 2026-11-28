@@ -6,6 +6,7 @@ from openai.types.chat import ChatCompletionMessageParam
 from prompts import system_prompt
 from call_function import available_functions, call_function
 import json
+import sys
 
 
 def main():
@@ -32,37 +33,43 @@ def main():
         {"role": "user", "content": args.user_prompt},
     ]
 
-    response = client.chat.completions.create(
-        model="openrouter/free",
-        messages=messages,
-        temperature=0,
-        tools=available_functions,
-    )
-
-
-
-    if not response.usage:
-        raise RuntimeError("Failed API request!") 
-    
-    message = response.choices[0].message
-    
     if args.verbose:
         print("User prompt:", args.user_prompt)
-        print("Prompt tokens:", response.usage.prompt_tokens)
-        print("Response tokens:", response.usage.completion_tokens)
-        
-        print(message.content)
+    
+    for _ in range(20):
 
-    if message.tool_calls:
-        for tool_call in message.tool_calls:
-            if tool_call.type == "function":
-                result_message = call_function(tool_call, args.verbose)
-                if not result_message["content"]:
-                    raise Exception("content is empty!")
-                if args.verbose:
-                    print(f"-> {result_message['content']}")
+        response = client.chat.completions.create(
+            model="openrouter/free",
+            messages=messages,
+            temperature=0,
+            tools=available_functions,
+        )
+
+        if not response.usage:
+            raise RuntimeError("Failed API request!")
+        
+        if args.verbose:
+            print("Prompt tokens:", response.usage.prompt_tokens)
+            print("Response tokens:", response.usage.completion_tokens)
+        
+        message = response.choices[0].message
+        messages.append(message)  # type: ignore
+
+        if message.tool_calls:
+            for tool_call in message.tool_calls:
+                if tool_call.type == "function":
+                    result_message = call_function(tool_call, args.verbose)
+                    if result_message["content"] is None:
+                        raise Exception("content is empty!")
+                    if args.verbose:
+                        print(f"-> {result_message['content']}")
+                    messages.append(result_message) # type: ignore        
+        else:
+            print(message.content)
+            break
     else:
-        print(message.content)
+        print("Error: Hit iteration limit as agent did not produce a final response", file=sys.stderr)
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()
